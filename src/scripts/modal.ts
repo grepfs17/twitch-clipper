@@ -16,7 +16,7 @@ interface FormatOption {
 function getClipEmbedUrl(clipUrl: string): string {
   const slug = clipUrl.split("/").pop() || "";
   const parent = window.location.hostname;
-  return `https://clips.twitch.tv/embed?clip=${slug}&parent=${parent}&autoplay=true&muted=true`;
+  return `https://clips.twitch.tv/embed?clip=${slug}&parent=${parent}&autoplay=true&muted=false`;
 }
 
 function sendEmbedCommand(func: string, args: any[] = []) {
@@ -164,6 +164,8 @@ function showModalAndIframe(clip: TwitchClip) {
 
   onEmbedReady(() => {
     sendEmbedCommand("setQuality", ["chunked"]);
+    sendEmbedCommand("setVolume", [1]);
+    sendEmbedCommand("setMuted", [false]);
     hideSpinner();
   });
   elements.modalIframe!.src = getClipEmbedUrl(clip.url);
