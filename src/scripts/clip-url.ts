@@ -6,6 +6,11 @@ interface ClipLookupResponse {
   error?: string;
 }
 
+function clipUrlFromQuery(): string | null {
+  const params = new URLSearchParams(window.location.search);
+  return params.get("v");
+}
+
 async function openClipFromUrl(clipUrl: string) {
   const btn = document.getElementById("clipUrlBtn") as HTMLButtonElement;
   btn.disabled = true;
@@ -44,4 +49,10 @@ export function initClipUrl() {
       if (val) openClipFromUrl(val);
     }
   });
+
+  const queryUrl = clipUrlFromQuery();
+  if (queryUrl) {
+    input.value = queryUrl;
+    openClipFromUrl(queryUrl);
+  }
 }

@@ -24,6 +24,8 @@
     "@cloudflare/workers-types": "^4.20260623.1",
     "@types/node": "^25.9.1",
     "jsdom": "^29.1.1",
+    "node-addon-api": "^8.9.1",
+    "node-gyp": "^13.0.1",
     "sharp": "^0.34.5",
     "typescript": "^6.0.3",
     "vitest": "^4.1.8",
