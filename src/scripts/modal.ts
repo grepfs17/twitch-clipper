@@ -1,6 +1,8 @@
 import { elements } from "./dom";
 import { isFavorite, toggleFavorite, type FavoriteClip } from "./favorites";
 import { getNote, saveNote } from "./notes";
+import { addToQueue } from "./queue";
+import { terminalToast } from "./notify";
 import type { TwitchClip } from "./types";
 
 let currentClipUrl = "";
@@ -469,6 +471,12 @@ export function initModal() {
       ) {
         elements.favoritesModal.classList.add("hidden");
         document.body.style.overflow = "";
+      } else if (
+        elements.queueModal &&
+        !elements.queueModal.classList.contains("hidden")
+      ) {
+        elements.queueModal.classList.add("hidden");
+        document.body.style.overflow = "";
       }
     }
   });
@@ -518,6 +526,15 @@ export function initModal() {
   elements.modalDownloadBtn?.addEventListener("click", () => {
     const quality = elements.qualitySelect?.value || "best";
     downloadClip(quality);
+  });
+
+  elements.modalQueueBtn?.addEventListener("click", () => {
+    if (!currentClipUrl) return;
+    const quality = elements.qualitySelect?.value || "best";
+    const added = addToQueue([currentClipUrl], quality, true);
+    terminalToast(
+      added.length ? "Added to download queue" : "Clip already in queue",
+    );
   });
 
   initQualitySelector();

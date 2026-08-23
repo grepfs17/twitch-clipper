@@ -69,6 +69,19 @@ function findFormatUrl(clipMeta: any, quality: string): string | null {
     }
   }
 
+  // When no exact height matched, fall back to best quality
+  // within the same orientation group.
+  if (isPortrait) {
+    const portraitAsset = clipMeta.assets.find((a: any) =>
+      /PORTRAIT$/i.test(a.id || ""),
+    );
+    const best = portraitAsset?.videoQualities?.[0];
+    if (best?.sourceURL) {
+      return `${best.sourceURL}?sig=${sig}&token=${encodeURIComponent(token)}`;
+    }
+  }
+
+  // Last resort: first landscape quality.
   const first = clipMeta.assets?.[0]?.videoQualities?.[0];
   if (first?.sourceURL) {
     return `${first.sourceURL}?sig=${sig}&token=${encodeURIComponent(token)}`;

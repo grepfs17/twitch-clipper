@@ -120,6 +120,7 @@ src/
 - Lazy-loaded clip grid with infinite scroll
 - Clip preview modal with Twitch embed player
 - Download clips in multiple qualities via Twitch GQL API (landscape and portrait)
+- Download queue: paste multiple clip URLs to queue them, then download them all sequentially with progress (localStorage)
 - Favorites system with channel > game > clip tree view (localStorage)
 - Recent searches history (localStorage)
 - Per-clip notes (localStorage)

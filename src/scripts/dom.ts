@@ -53,6 +53,22 @@ type ElementMap = {
   modalNotes: HTMLTextAreaElement | null;
   modalNotesSection: HTMLElement | null;
   modalNotesToggle: HTMLElement | null;
+  modalQueueBtn: HTMLButtonElement | null;
+
+  queueBtn: HTMLButtonElement | null;
+  queueCount: HTMLElement | null;
+  queueModal: HTMLElement | null;
+  queueCloseBtn: HTMLButtonElement | null;
+  queueInput: HTMLTextAreaElement | null;
+  queueAddBtn: HTMLButtonElement | null;
+  queueQualityTrigger: HTMLButtonElement | null;
+  queueQuality: HTMLInputElement | null;
+  queueQualityOptions: HTMLUListElement | null;
+  queueStartBtn: HTMLButtonElement | null;
+  queueSetAllBtn: HTMLButtonElement | null;
+  queueClearBtn: HTMLButtonElement | null;
+  queueList: HTMLElement | null;
+  queueEmpty: HTMLElement | null;
 };
 
 const IDS: { [K in keyof ElementMap]: string } = {
@@ -110,6 +126,22 @@ const IDS: { [K in keyof ElementMap]: string } = {
   modalNotes: "modalNotes",
   modalNotesSection: "modalNotesSection",
   modalNotesToggle: "modalNotesToggle",
+  modalQueueBtn: "modalQueueBtn",
+
+  queueBtn: "queueBtn",
+  queueCount: "queueCount",
+  queueModal: "queueModal",
+  queueCloseBtn: "queueCloseBtn",
+  queueInput: "queueInput",
+  queueAddBtn: "queueAddBtn",
+  queueQualityTrigger: "queueQualityTrigger",
+  queueQuality: "queueQuality",
+  queueQualityOptions: "queueQualityOptions",
+  queueStartBtn: "queueStartBtn",
+  queueSetAllBtn: "queueSetAllBtn",
+  queueClearBtn: "queueClearBtn",
+  queueList: "queueList",
+  queueEmpty: "queueEmpty",
 };
 
 let _cache: ElementMap | null = null;

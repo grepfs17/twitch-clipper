@@ -54,6 +54,22 @@ import "../styles/index.css";
                                 >
                                 FAVORITES <span id="favoritesCount">0</span>
                             </button>
+                            <button
+                                type="button"
+                                id="queueBtn"
+                                class="favorites-open-btn"
+                            >
+                                <svg
+                                    viewBox="0 0 24 24"
+                                    width="14"
+                                    height="14"
+                                    fill="currentColor"
+                                    ><path
+                                        d="M19 9h-4V3H9v6H5l7 7 7-7zM5 18v2h14v-2H5z"
+                                    ></path></svg
+                                >
+                                QUEUE <span id="queueCount">0</span>
+                            </button>
                             <div
                                 id="recentSearches"
                                 class="recent-searches hidden"
@@ -357,6 +373,23 @@ import "../styles/index.css";
                             >
                             Download
                         </button>
+                        <button
+                            type="button"
+                            id="modalQueueBtn"
+                            class="btn-primary download-btn"
+                            title="Add to download queue"
+                        >
+                            <svg
+                                viewBox="0 0 24 24"
+                                width="16"
+                                height="16"
+                                fill="currentColor"
+                                ><path
+                                    d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z"
+                                ></path></svg
+                            >
+                            Queue
+                        </button>
                         <div
                             class="download-progress"
                             id="downloadProgress"
@@ -444,6 +477,108 @@ import "../styles/index.css";
                 <div id="favoritesEmpty" class="favorites-empty hidden">
                     <p>
                         No favorites yet. Click the star on any clip to save it.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="queueModal" class="modal-overlay hidden">
+        <div class="queue-modal-content">
+            <button
+                type="button"
+                id="queueCloseBtn"
+                class="modal-close"
+                aria-label="Close">&times;</button
+            >
+            <div class="queue-modal-body">
+                <div class="queue-add-area">
+                    <label for="queueInput" class="queue-label"
+                        >add clip urls (one per line)</label
+                    >
+                    <div class="queue-input-row">
+                        <textarea
+                            id="queueInput"
+                            class="queue-input"
+                            rows="3"
+                            placeholder="https://clips.twitch.tv/ClipSlug..."
+                            spellcheck="false"></textarea>
+                        <button
+                            type="button"
+                            id="queueAddBtn"
+                            class="btn-primary queue-add-btn"
+                            >ADD</button
+                        >
+                    </div>
+                    <p class="queue-hint">
+                        queue up as many as you like — nothing downloads
+                        until you press start
+                    </p>
+                </div>
+                <div class="queue-toolbar">
+                    <div class="custom-select queue-quality-select">
+                        <button
+                            type="button"
+                            class="custom-select-trigger"
+                            id="queueQualityTrigger">Best Quality</button
+                        >
+                        <input
+                            type="hidden"
+                            id="queueQuality"
+                            value="best" />
+                        <ul
+                            class="custom-select-options"
+                            id="queueQualityOptions"
+                        >
+                            <li data-value="best">Best Quality</li>
+                            <li data-value="1080">1080p</li>
+                            <li data-value="720">720p</li>
+                            <li data-value="480">480p</li>
+                            <li data-value="360">360p</li>
+                            <li data-value="worst">Lowest Quality</li>
+                            <li class="optgroup-header">
+                                Portrait Mode
+                            </li>
+                            <li data-value="portrait-1080">
+                                1080p Portrait
+                            </li>
+                            <li data-value="portrait-720">
+                                720p Portrait
+                            </li>
+                            <li data-value="portrait-640">
+                                640p Portrait
+                            </li>
+                            <li data-value="portrait-480">
+                                480p Portrait
+                            </li>
+                        </ul>
+                    </div>
+                    <button
+                        type="button"
+                        id="queueStartBtn"
+                        class="btn-primary queue-start-btn"
+                        >START</button
+                    >
+                    <button
+                        type="button"
+                        id="queueSetAllBtn"
+                        class="btn-link queue-set-all-btn"
+                        title="Set all pending items to the selected quality"
+                        >SET ALL</button
+                    >
+                    <button
+                        type="button"
+                        id="queueClearBtn"
+                        class="btn-link queue-clear-btn"
+                        >CLEAR</button
+                    >
+                    <span id="queueCountPanel" class="queue-pending-count"></span>
+                </div>
+                <div id="queueList" class="queue-list"></div>
+                <div id="queueEmpty" class="queue-empty hidden">
+                    <p>
+                        Queue is empty. Paste clip URLs above to add
+                        downloads.
                     </p>
                 </div>
             </div>
