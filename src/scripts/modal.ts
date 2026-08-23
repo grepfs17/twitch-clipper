@@ -471,6 +471,12 @@ export function initModal() {
       ) {
         elements.favoritesModal.classList.add("hidden");
         document.body.style.overflow = "";
+      } else if (
+        elements.queueModal &&
+        !elements.queueModal.classList.contains("hidden")
+      ) {
+        elements.queueModal.classList.add("hidden");
+        document.body.style.overflow = "";
       }
     }
   });
@@ -525,7 +531,7 @@ export function initModal() {
   elements.modalQueueBtn?.addEventListener("click", () => {
     if (!currentClipUrl) return;
     const quality = elements.qualitySelect?.value || "best";
-    const added = addToQueue([currentClipUrl], quality);
+    const added = addToQueue([currentClipUrl], quality, true);
     terminalToast(
       added.length ? "Added to download queue" : "Clip already in queue",
     );

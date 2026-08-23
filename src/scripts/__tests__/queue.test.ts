@@ -3,7 +3,7 @@ import { describe, it, expect, vi, beforeEach } from "vitest";
 vi.mock("../dom", () => ({
   elements: {
     queueCount: null,
-    queuePanel: null,
+    queueModal: null,
     queueCloseBtn: null,
     queueBtn: null,
     queueInput: null,
@@ -12,6 +12,7 @@ vi.mock("../dom", () => ({
     queueQualityTrigger: null,
     queueQualityOptions: null,
     queueStartBtn: null,
+    queueSetAllBtn: null,
     queueClearBtn: null,
     queueList: null,
     queueEmpty: null,
@@ -184,6 +185,154 @@ https://example.com/clip/Two
       const stored = JSON.parse(mockStorage["tc-queue"]);
       expect(stored.length).toBe(1);
       expect(stored[0].slug).toBe("ClipG");
+    });
+  });
+
+  describe("customQuality flag", () => {
+    it("marks items added via modal (customQuality: true) as custom", async () => {
+      const { addToQueue, resetQueueCache } = await import("../queue");
+      resetQueueCache();
+      addToQueue(["https://clips.twitch.tv/ClipCustom"], "portrait-1080", true);
+
+      const stored = JSON.parse(mockStorage["tc-queue"]);
+      expect(stored[0].quality).toBe("portrait-1080");
+      expect(stored[0].customQuality).toBe(true);
+    });
+
+    it("marks items added via queue panel (no customQuality) as not custom", async () => {
+      const { addToQueue, resetQueueCache } = await import("../queue");
+      resetQueueCache();
+      addToQueue(["https://clips.twitch.tv/ClipDefault"]);
+
+      const stored = JSON.parse(mockStorage["tc-queue"]);
+      expect(stored[0].quality).toBe("best");
+      expect(stored[0].customQuality).toBe(false);
+    });
+
+    it("persists customQuality across reload", async () => {
+      const { addToQueue, resetQueueCache, initQueue } =
+        await import("../queue");
+      resetQueueCache();
+      addToQueue(
+        ["https://clips.twitch.tv/ClipReload"],
+        "portrait-720",
+        true,
+      );
+
+      resetQueueCache();
+      initQueue();
+
+      const stored = JSON.parse(mockStorage["tc-queue"]);
+      expect(stored[0].quality).toBe("portrait-720");
+      expect(stored[0].customQuality).toBe(true);
+    });
+  });
+
+  describe("setItemQuality (per-item quality switching)", () => {
+    it("sets a new quality on an item and marks it custom", async () => {
+      const { addToQueue, resetQueueCache, __testing } =
+        await import("../queue");
+      resetQueueCache();
+      const [item] = addToQueue(["https://clips.twitch.tv/ClipSwitch"]);
+
+      __testing.setItemQuality(item.id, "portrait-640");
+
+      const stored = JSON.parse(mockStorage["tc-queue"]);
+      expect(stored[0].quality).toBe("portrait-640");
+      expect(stored[0].customQuality).toBe(true);
+    });
+
+    it("overwrites previous quality and keeps custom flag", async () => {
+      const { addToQueue, resetQueueCache, __testing } =
+        await import("../queue");
+      resetQueueCache();
+      const [item] = addToQueue(
+        ["https://clips.twitch.tv/ClipOverwrite"],
+        "720",
+        true,
+      );
+
+      __testing.setItemQuality(item.id, "480");
+
+      const stored = JSON.parse(mockStorage["tc-queue"]);
+      expect(stored[0].quality).toBe("480");
+      expect(stored[0].customQuality).toBe(true);
+    });
+
+    it("does nothing for non-existent item id", async () => {
+      const { addToQueue, resetQueueCache, __testing } =
+        await import("../queue");
+      resetQueueCache();
+      addToQueue(["https://clips.twitch.tv/ClipExists"]);
+
+      __testing.setItemQuality("nonexistent", "portrait-1080");
+
+      const stored = JSON.parse(mockStorage["tc-queue"]);
+      expect(stored[0].quality).toBe("best");
+      expect(stored[0].customQuality).toBe(false);
+    });
+  });
+
+  describe("defaultQuality", () => {
+    it("returns 'best' when no queue quality element exists", async () => {
+      const { __testing } = await import("../queue");
+      expect(__testing.defaultQuality()).toBe("best");
+    });
+  });
+
+  describe("bulk quality override (SET ALL behavior)", () => {
+    it("overrides all pending non-custom items to a new quality", async () => {
+      const { addToQueue, resetQueueCache, __testing } =
+        await import("../queue");
+      resetQueueCache();
+
+      const [a] = addToQueue(["https://clips.twitch.tv/ClipAAA"]);
+      const [b] = addToQueue(["https://clips.twitch.tv/ClipBBB"]);
+
+      __testing.setItemQuality(a.id, "1080", true);
+      __testing.setItemQuality(b.id, "720", true);
+
+      const stored = JSON.parse(mockStorage["tc-queue"]);
+      expect(stored[0].quality).toBe("1080");
+      expect(stored[0].customQuality).toBe(true);
+      expect(stored[1].quality).toBe("720");
+      expect(stored[1].customQuality).toBe(true);
+    });
+
+    it("reset to follow global removes customQuality flag", async () => {
+      const { addToQueue, resetQueueCache, __testing } =
+        await import("../queue");
+      resetQueueCache();
+      const [item] = addToQueue(
+        ["https://clips.twitch.tv/ClipReset"],
+        "portrait-1080",
+        true,
+      );
+
+      // Simulate clicking "reset to follow global"
+      __testing.setItemQuality(item.id, "best", false);
+
+      const stored = JSON.parse(mockStorage["tc-queue"]);
+      expect(stored[0].quality).toBe("best");
+      expect(stored[0].customQuality).toBe(false);
+    });
+
+    it("can set different qualities for different items", async () => {
+      const { addToQueue, resetQueueCache, __testing } =
+        await import("../queue");
+      resetQueueCache();
+
+      const [a] = addToQueue(["https://clips.twitch.tv/ClipPortrait"]);
+      const [b] = addToQueue(["https://clips.twitch.tv/ClipLandscape"]);
+
+      __testing.setItemQuality(a.id, "portrait-720", true);
+      __testing.setItemQuality(b.id, "1080", true);
+
+      const stored = JSON.parse(mockStorage["tc-queue"]);
+      expect(stored[0].quality).toBe("portrait-720");
+      expect(stored[0].customQuality).toBe(true);
+      expect(stored[1].quality).toBe("1080");
+      expect(stored[1].customQuality).toBe(true);
     });
   });
 });

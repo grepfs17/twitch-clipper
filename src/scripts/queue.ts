@@ -13,6 +13,8 @@ export interface QueueItem {
   title: string;
   channel: string;
   quality: string;
+  /** Whether this item's quality was individually overridden (vs using the global default). */
+  customQuality: boolean;
   status: QueueStatus;
   progress: number;
   error?: string;
@@ -84,6 +86,7 @@ function restoreItem(raw: any): QueueItem {
     title: raw?.title || slug || "clip",
     channel: raw?.channel || "",
     quality: raw?.quality || "best",
+    customQuality: raw?.customQuality || false,
     // Transient fields — a reload resets everything to "queued".
     status: "queued",
     progress: 0,
@@ -91,13 +94,14 @@ function restoreItem(raw: any): QueueItem {
 }
 
 function saveQueue() {
-  const toStore = queue.map(({ id, url, slug, title, channel, quality }) => ({
+  const toStore = queue.map(({ id, url, slug, title, channel, quality, customQuality }) => ({
     id,
     url,
     slug,
     title,
     channel,
     quality,
+    customQuality,
   }));
   localStorage.setItem(STORAGE_KEY, JSON.stringify(toStore));
 }
@@ -113,7 +117,12 @@ function defaultQuality(): string {
 }
 
 /** Add clip URLs to the queue. Resolves clip metadata in the background. */
-export function addToQueue(urls: string[], quality = defaultQuality()): QueueItem[] {
+export function addToQueue(
+  urls: string[],
+  quality?: string,
+  customQuality = false,
+): QueueItem[] {
+  const effectiveQuality = quality ?? defaultQuality();
   const added: QueueItem[] = [];
   const existing = new Set(queue.map((q) => q.slug));
   for (const url of urls) {
@@ -125,7 +134,8 @@ export function addToQueue(urls: string[], quality = defaultQuality()): QueueIte
       slug,
       title: slug,
       channel: "",
-      quality,
+      quality: effectiveQuality,
+      customQuality,
       status: "queued",
       progress: 0,
     };
@@ -293,6 +303,22 @@ export function startQueue() {
     terminalToast("All downloads are already complete");
     return;
   }
+
+  // Apply the current global quality to all non-custom pending items.
+  const globalQ = defaultQuality();
+  let synced = 0;
+  for (const item of queue) {
+    if (item.status === "done") continue;
+    if (!item.customQuality && item.quality !== globalQ) {
+      item.quality = globalQ;
+      synced++;
+    }
+  }
+  if (synced) {
+    saveQueue();
+    renderQueue();
+  }
+
   processing = true;
   paused = false;
   updateStartButton();
@@ -389,9 +415,16 @@ function buildQueueRow(item: QueueItem): HTMLElement {
 
   const actions = document.createElement("div");
   actions.className = "queue-item-actions";
-  const quality = document.createElement("span");
-  quality.className = "queue-item-quality";
+
+  // Clickable quality badge — opens a mini dropdown to override this item.
+  const quality = document.createElement("button");
+  quality.type = "button";
+  quality.className = "queue-item-quality" +
+    (item.customQuality ? " queue-item-quality-custom" : "");
   quality.textContent = item.quality;
+  quality.title = item.customQuality
+    ? "Custom quality — click to change"
+    : "Click to set custom quality for this clip";
   actions.appendChild(quality);
 
   const removeBtn = document.createElement("button");
@@ -453,15 +486,100 @@ function updateStartButton() {
   }
 }
 
-function openPanel() {
-  elements.queuePanel?.classList.remove("hidden");
+function openModal() {
+  const modal = elements.queueModal;
+  if (!modal) return;
+  modal.classList.remove("hidden");
+  document.body.style.overflow = "hidden";
   renderQueue();
   updateStartButton();
   elements.queueInput?.focus();
 }
 
-function closePanel() {
-  elements.queuePanel?.classList.add("hidden");
+function closeModal() {
+  const modal = elements.queueModal;
+  if (!modal) return;
+  closeItemQualityDropdown();
+  modal.classList.add("hidden");
+  document.body.style.overflow = "";
+}
+
+/* ---------- per-item quality dropdown ---------- */
+
+let activeItemQDropdown: HTMLElement | null = null;
+let activeItemQId: string | null = null;
+
+function qualityLabels(): { value: string; label: string }[] {
+  const options = elements.queueQualityOptions;
+  if (!options) return [];
+  const out: { value: string; label: string }[] = [];
+  for (const li of options.querySelectorAll("li")) {
+    const value = (li as HTMLElement).dataset.value;
+    if (value) out.push({ value, label: li.textContent || value });
+  }
+  return out;
+}
+
+function toggleItemQualityDropdown(itemId: string, btn: HTMLElement) {
+  // Close existing dropdown if clicking the same button
+  if (activeItemQDropdown && activeItemQId === itemId) {
+    closeItemQualityDropdown();
+    return;
+  }
+  closeItemQualityDropdown();
+
+  const item = queue.find((q) => q.id === itemId);
+  if (!item || item.status === "downloading") return;
+
+  const dropdown = document.createElement("div");
+  dropdown.className = "queue-item-quality-dropdown";
+
+  for (const opt of qualityLabels()) {
+    const optEl = document.createElement("div");
+    optEl.className = "queue-item-quality-option";
+    if (opt.value === item.quality) optEl.classList.add("active");
+    optEl.dataset.value = opt.value;
+    optEl.textContent = opt.label;
+    dropdown.appendChild(optEl);
+  }
+
+  // Reset to follow global quality
+  const resetEl = document.createElement("div");
+  resetEl.className = "queue-item-quality-option queue-item-quality-reset";
+  resetEl.dataset.value = defaultQuality();
+  resetEl.textContent = `↩ follow global (${defaultQuality()})`;
+  if (!item.customQuality) resetEl.classList.add("active");
+  dropdown.appendChild(resetEl);
+
+  btn.insertAdjacentElement("afterend", dropdown);
+  activeItemQDropdown = dropdown;
+  activeItemQId = itemId;
+
+  // Position: ensure it doesn't overflow viewport
+  requestAnimationFrame(() => {
+    const rect = dropdown.getBoundingClientRect();
+    if (rect.bottom > window.innerHeight - 8) {
+      dropdown.style.top = "auto";
+      dropdown.style.bottom = "100%";
+    }
+  });
+}
+
+function closeItemQualityDropdown() {
+  if (activeItemQDropdown) {
+    activeItemQDropdown.remove();
+    activeItemQDropdown = null;
+    activeItemQId = null;
+  }
+}
+
+function setItemQuality(itemId: string, value: string, custom = true) {
+  const item = queue.find((q) => q.id === itemId);
+  if (!item) return;
+  item.quality = value || defaultQuality();
+  item.customQuality = custom;
+  saveQueue();
+  renderQueue();
 }
 
 /* ---------- init ---------- */
@@ -482,9 +600,24 @@ function initQueueQualitySelect() {
 
   options.querySelectorAll("li").forEach((li) => {
     li.addEventListener("click", () => {
-      hidden.value = li.dataset.value || "best";
+      const newValue = li.dataset.value || "best";
+      hidden.value = newValue;
       trigger.textContent = li.textContent;
       options.classList.remove("open");
+
+      // Sync non-custom items to the new global quality.
+      let changed = 0;
+      for (const item of queue) {
+        if (item.status === "done") continue;
+        if (!item.customQuality && item.quality !== newValue) {
+          item.quality = newValue;
+          changed++;
+        }
+      }
+      if (changed) {
+        saveQueue();
+        renderQueue();
+      }
     });
   });
 
@@ -504,10 +637,10 @@ export function initQueue() {
   updateCount();
   updateStartButton();
 
-  elements.queueBtn?.addEventListener("click", openPanel);
-  elements.queueCloseBtn?.addEventListener("click", closePanel);
-  elements.queuePanel?.addEventListener("click", (e) => {
-    if (e.target === elements.queuePanel) closePanel();
+  elements.queueBtn?.addEventListener("click", openModal);
+  elements.queueCloseBtn?.addEventListener("click", closeModal);
+  elements.queueModal?.addEventListener("click", (e) => {
+    if (e.target === elements.queueModal) closeModal();
   });
 
   elements.queueAddBtn?.addEventListener("click", handleAddClick);
@@ -525,15 +658,76 @@ export function initQueue() {
       startQueue();
     }
   });
+  elements.queueSetAllBtn?.addEventListener("click", () => {
+    const globalQ = defaultQuality();
+    let changed = 0;
+    for (const item of queue) {
+      if (item.status === "done") continue;
+      if (item.quality !== globalQ || item.customQuality) {
+        item.quality = globalQ;
+        item.customQuality = false;
+        changed++;
+      }
+    }
+    if (changed) {
+      saveQueue();
+      renderQueue();
+      terminalToast(`Set ${changed} item${changed > 1 ? "s" : ""} to ${globalQ}`);
+    }
+  });
   elements.queueClearBtn?.addEventListener("click", clearQueue);
 
   elements.queueList?.addEventListener("click", (e) => {
-    const btn = (e.target as HTMLElement).closest(".queue-remove-btn");
-    const row = btn?.closest(".queue-item") as HTMLElement | null;
-    if (btn && row?.dataset.id) removeFromQueue(row.dataset.id);
+    const target = e.target as HTMLElement;
+
+    // Remove button
+    const removeBtn = target.closest(".queue-remove-btn");
+    if (removeBtn) {
+      const row = removeBtn.closest(".queue-item") as HTMLElement | null;
+      if (row?.dataset.id) removeFromQueue(row.dataset.id);
+      closeItemQualityDropdown();
+      return;
+    }
+
+    // Quality badge — toggle mini dropdown
+    const qualityBtn = target.closest(".queue-item-quality");
+    if (qualityBtn) {
+      e.stopPropagation();
+      const row = qualityBtn.closest(".queue-item") as HTMLElement | null;
+      if (row?.dataset.id) toggleItemQualityDropdown(row.dataset.id, qualityBtn as HTMLElement);
+      return;
+    }
+
+    // Click on a dropdown option
+    const option = target.closest(".queue-item-quality-option");
+    if (option) {
+      e.stopPropagation();
+      const value = (option as HTMLElement).dataset.value;
+      const isReset = option.classList.contains("queue-item-quality-reset");
+      const row = option.closest(".queue-item") as HTMLElement | null;
+      if (value && row?.dataset.id) {
+        setItemQuality(row.dataset.id, value, !isReset);
+      }
+      closeItemQualityDropdown();
+      return;
+    }
+
+    // Click elsewhere closes dropdown
+    closeItemQualityDropdown();
   });
 
   initQueueQualitySelect();
+
+  document.addEventListener("click", (e) => {
+    // Close per-item quality dropdown when clicking outside.
+    if (
+      activeItemQDropdown &&
+      !(e.target as HTMLElement).closest(".queue-item-quality") &&
+      !(e.target as HTMLElement).closest(".queue-item-quality-dropdown")
+    ) {
+      closeItemQualityDropdown();
+    }
+  });
 }
 
 function handleAddClick() {
@@ -552,3 +746,9 @@ function handleAddClick() {
       : "Clip already in queue",
   );
 }
+
+// @internal — exported for unit tests. Not part of the public API.
+export const __testing = {
+  setItemQuality,
+  defaultQuality,
+};

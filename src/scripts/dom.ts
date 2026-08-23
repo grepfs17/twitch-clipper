@@ -57,7 +57,7 @@ type ElementMap = {
 
   queueBtn: HTMLButtonElement | null;
   queueCount: HTMLElement | null;
-  queuePanel: HTMLElement | null;
+  queueModal: HTMLElement | null;
   queueCloseBtn: HTMLButtonElement | null;
   queueInput: HTMLTextAreaElement | null;
   queueAddBtn: HTMLButtonElement | null;
@@ -65,6 +65,7 @@ type ElementMap = {
   queueQuality: HTMLInputElement | null;
   queueQualityOptions: HTMLUListElement | null;
   queueStartBtn: HTMLButtonElement | null;
+  queueSetAllBtn: HTMLButtonElement | null;
   queueClearBtn: HTMLButtonElement | null;
   queueList: HTMLElement | null;
   queueEmpty: HTMLElement | null;
@@ -129,7 +130,7 @@ const IDS: { [K in keyof ElementMap]: string } = {
 
   queueBtn: "queueBtn",
   queueCount: "queueCount",
-  queuePanel: "queuePanel",
+  queueModal: "queueModal",
   queueCloseBtn: "queueCloseBtn",
   queueInput: "queueInput",
   queueAddBtn: "queueAddBtn",
@@ -137,6 +138,7 @@ const IDS: { [K in keyof ElementMap]: string } = {
   queueQuality: "queueQuality",
   queueQualityOptions: "queueQualityOptions",
   queueStartBtn: "queueStartBtn",
+  queueSetAllBtn: "queueSetAllBtn",
   queueClearBtn: "queueClearBtn",
   queueList: "queueList",
   queueEmpty: "queueEmpty",
