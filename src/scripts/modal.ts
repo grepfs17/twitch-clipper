@@ -1,6 +1,8 @@
 import { elements } from "./dom";
 import { isFavorite, toggleFavorite, type FavoriteClip } from "./favorites";
 import { getNote, saveNote } from "./notes";
+import { addToQueue } from "./queue";
+import { terminalToast } from "./notify";
 import type { TwitchClip } from "./types";
 
 let currentClipUrl = "";
@@ -518,6 +520,15 @@ export function initModal() {
   elements.modalDownloadBtn?.addEventListener("click", () => {
     const quality = elements.qualitySelect?.value || "best";
     downloadClip(quality);
+  });
+
+  elements.modalQueueBtn?.addEventListener("click", () => {
+    if (!currentClipUrl) return;
+    const quality = elements.qualitySelect?.value || "best";
+    const added = addToQueue([currentClipUrl], quality);
+    terminalToast(
+      added.length ? "Added to download queue" : "Clip already in queue",
+    );
   });
 
   initQualitySelector();

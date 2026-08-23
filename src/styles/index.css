@@ -2038,6 +2038,318 @@ input[type="text"]#channelInput::placeholder {
     color: var(--amber-dim);
 }
 
+/* ╔══════════════════════════════════════════════════╗
+   ║  DOWNLOAD QUEUE PANEL                            ║
+   ╚══════════════════════════════════════════════════╝ */
+
+@keyframes slide-in-right {
+    from {
+        opacity: 0;
+        transform: translateX(24px);
+    }
+    to {
+        opacity: 1;
+        transform: translateX(0);
+    }
+}
+
+.queue-panel {
+    position: fixed;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    width: 400px;
+    max-width: 92vw;
+    z-index: 900;
+    background: var(--bg);
+    border-left: 1px solid var(--amber);
+    box-shadow:
+        0 0 0 1px rgba(255, 176, 0, 0.1),
+        0 0 50px rgba(255, 176, 0, 0.08),
+        -24px 0 60px rgba(0, 0, 0, 0.85);
+    display: flex;
+    flex-direction: column;
+    animation: slide-in-right 0.2s ease;
+}
+
+.queue-panel-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0.38rem 1rem;
+    background: var(--bg-3);
+    border-bottom: 1px solid var(--border);
+    font-family: var(--font-mono);
+    font-size: 0.68rem;
+    color: var(--amber-dim);
+    letter-spacing: 0.18em;
+    flex-shrink: 0;
+}
+
+.queue-panel-title {
+    display: flex;
+    align-items: center;
+    gap: 0.45rem;
+}
+
+.queue-panel-title svg {
+    color: var(--amber);
+    flex-shrink: 0;
+}
+
+.queue-close {
+    position: static;
+    border-left: 1px solid var(--border);
+    border-bottom: none;
+    height: 1.8rem;
+}
+
+.queue-panel-body {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    padding: 1rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.85rem;
+}
+
+.queue-add-area {
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+}
+
+.queue-label {
+    font-size: 0.65rem;
+    font-weight: 400;
+    color: var(--amber-dim);
+    text-transform: uppercase;
+    letter-spacing: 0.18em;
+    font-family: var(--font-mono);
+}
+
+.queue-input-row {
+    display: flex;
+    align-items: stretch;
+    gap: 0.4rem;
+}
+
+.queue-input {
+    flex: 1;
+    resize: vertical;
+    min-height: 64px;
+    background: var(--bg-2);
+    border: 1px solid var(--border);
+    color: var(--text);
+    padding: 0.5rem 0.6rem;
+    font-family: var(--font-mono);
+    font-size: 0.8rem;
+    outline: none;
+    line-height: 1.5;
+    letter-spacing: 0.03em;
+}
+
+.queue-input:focus {
+    border-color: var(--amber);
+    box-shadow: 0 0 0 1px rgba(255, 176, 0, 0.2);
+}
+
+.queue-input::placeholder {
+    color: var(--text-dim);
+    opacity: 0.6;
+}
+
+.queue-add-btn {
+    align-self: stretch;
+}
+
+.queue-hint {
+    font-size: 0.68rem;
+    color: var(--text-dim);
+    font-family: var(--font-mono);
+    line-height: 1.5;
+    margin: 0;
+}
+
+.queue-toolbar {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+    padding-bottom: 0.75rem;
+    border-bottom: 1px solid var(--border);
+}
+
+.queue-quality-select .custom-select-trigger {
+    padding: 0.25rem 1.4rem 0.25rem 0.45rem;
+    font-size: 0.75rem;
+}
+
+.queue-start-btn {
+    padding: 0.45rem 0.9rem;
+    font-size: 0.75rem;
+}
+
+.queue-clear-btn {
+    margin-left: auto;
+}
+
+.queue-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+}
+
+.queue-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.6rem;
+    padding: 0.55rem 0.65rem;
+    background: var(--bg-2);
+    border: 1px solid var(--border);
+    transition: border-color 0.15s;
+}
+
+.queue-item:hover {
+    border-color: var(--border-active);
+}
+
+.queue-status {
+    flex-shrink: 0;
+    font-family: var(--font-mono);
+    font-size: 0.6rem;
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    padding: 0.15rem 0.35rem;
+    border: 1px solid var(--border);
+    color: var(--text-dim);
+    white-space: nowrap;
+}
+
+.queue-status-downloading {
+    color: var(--amber);
+    border-color: var(--amber);
+}
+
+.queue-status-done {
+    color: var(--amber);
+    border-color: var(--amber);
+}
+
+.queue-status-error {
+    color: var(--text-bright);
+    border-color: var(--border-active);
+}
+
+.queue-item-info {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.2rem;
+}
+
+.queue-item-title {
+    font-size: 0.8rem;
+    color: var(--text-bright);
+    font-family: var(--font-mono);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.queue-item-meta {
+    display: flex;
+    gap: 0.5rem;
+    font-size: 0.66rem;
+    color: var(--text-dim);
+    font-family: var(--font-mono);
+}
+
+.queue-item-slug::before {
+    content: "@";
+    color: var(--amber-dim);
+    margin-right: 0.15rem;
+}
+
+.queue-progress {
+    height: 5px;
+    background: var(--border);
+    border-radius: 3px;
+    overflow: hidden;
+}
+
+.queue-progress-fill {
+    height: 100%;
+    background: var(--amber);
+    border-radius: 3px;
+    transition: width 0.2s ease;
+    box-shadow: 0 0 6px rgba(255, 176, 0, 0.4);
+}
+
+.queue-progress-pct {
+    font-size: 0.62rem;
+    color: var(--amber-dim);
+    font-family: var(--font-mono);
+    text-align: right;
+}
+
+.queue-item-error {
+    font-size: 0.68rem;
+    color: var(--text-bright);
+    font-family: var(--font-mono);
+    line-height: 1.4;
+    word-break: break-word;
+}
+
+.queue-item-actions {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    flex-shrink: 0;
+}
+
+.queue-item-quality {
+    font-family: var(--font-mono);
+    font-size: 0.62rem;
+    color: var(--amber-dim);
+    text-transform: uppercase;
+}
+
+.queue-remove-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 22px;
+    height: 22px;
+    background: none;
+    border: 1px solid var(--border);
+    color: var(--text-dim);
+    cursor: pointer;
+    transition: all 0.15s;
+    font-family: inherit;
+}
+
+.queue-remove-btn:hover {
+    background: var(--amber-dark);
+    border-color: var(--amber);
+    color: var(--amber);
+}
+
+.queue-empty {
+    text-align: center;
+    padding: 1.25rem 0;
+    color: var(--text-dim);
+    font-size: 0.72rem;
+    font-family: var(--font-mono);
+}
+
+.queue-empty p::before {
+    content: "> ";
+    color: var(--amber-dim);
+}
+
 @media (max-width: 768px) {
     h1 {
         font-size: 2.6rem;
@@ -2266,6 +2578,12 @@ input[type="text"]#channelInput::placeholder {
 
     .download-btn {
         justify-content: center;
+    }
+
+    .queue-panel {
+        width: 100%;
+        max-width: 100%;
+        border-left: none;
     }
 
     .loader {
