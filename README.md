@@ -125,6 +125,5 @@ src/
 - Recent searches history (localStorage)
 - Per-clip notes (localStorage)
 - Paste a clip URL to open it directly
-- Typewriter animation in the hero heading
 - Mobile responsive design
 - Rate limiting and same-origin protection on all API routes
