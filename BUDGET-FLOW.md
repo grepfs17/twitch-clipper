@@ -84,11 +84,11 @@ initially, with the rest queued.
 
 There are no KV namespaces currently bound. All storage is client-side:
 
-- **IndexedDB** — Full clip library cache per channel (`twitch-clip-explorer` /
+- **IndexedDB**: Full clip library cache per channel (`twitch-clip-explorer` /
   `channels` store). Supports save, load, clear, and incremental "Fetch New".
-- **localStorage** — Favorites (`tc-favorites`), recent searches (`tc-recent`),
+- **localStorage**: Favorites (`tc-favorites`), recent searches (`tc-recent`),
   and per-clip notes (`tc-notes`).
-- **In-memory (server)** — Rate-limit counters per client IP, per Worker
+- **In-memory (server)**: Rate-limit counters per client IP, per Worker
   isolate. Ephemeral and not shared across isolates.
 
 ## Concurrency Tuning
