@@ -1,5 +1,5 @@
 ﻿/* ╔══════════════════════════════════════════════════╗
-   ║  TWITCH CLIP EXPLORER — AMBER PHOSPHOR TERMINAL  ║
+   ║  TWITCH CLIP EXPLORER: AMBER PHOSPHOR TERMINAL   ║
    ╚══════════════════════════════════════════════════╝ */
 
 /* Keyframes */
@@ -1282,7 +1282,7 @@ input[type="text"]#channelInput::placeholder {
     box-shadow: 0 0 12px rgba(255, 176, 0, 0.15);
 }
 
-/* Toast variant — single line, auto-dismiss */
+/* Toast variant: single line, auto-dismiss */
 .notify-banner.notify-toast {
     flex-direction: row;
     align-items: center;

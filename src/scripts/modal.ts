@@ -193,7 +193,7 @@ async function fetchAndPopulateFormats(clipUrl: string) {
           await new Promise((r) => setTimeout(r, retryAfter * 1000));
           continue;
         }
-        // Out of retries — leave the dropdown at "Best Quality" but
+        // Out of retries: leave the dropdown at "Best Quality" but
         // surface the error in the console so it's debuggable.
         console.warn(
           "Qualities fetch rate-limited; using default. Retry-After:",
@@ -565,7 +565,7 @@ export function initModal() {
   }) as EventListener);
 }
 
-// @internal — exported for unit tests. Not part of the public API.
+// @internal: exported for unit tests. Not part of the public API.
 export const __testing = {
   slugFromUrl,
   sanitizeFilename,

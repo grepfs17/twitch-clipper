@@ -38,7 +38,7 @@ function extractFormats(clipMeta: any): FormatOption[] {
 
     for (const quality of videoQualities) {
       if (!quality.sourceURL) continue;
-      // Label and select by *height* (the larger dimension) — Twitch's
+      // Label and select by *height* (the larger dimension): Twitch's
       // `quality` field for portrait is actually the width, which is
       // confusing for users. Falling back to `quality` only if `height`
       // is missing.

@@ -1,5 +1,5 @@
 ﻿// Non-blocking terminal-style confirm banner
-// Returns a Promise<boolean> — resolves when user clicks Yes or No.
+// Returns a Promise<boolean> that resolves when the user clicks Yes or No.
 
 export function terminalConfirm(
   message: string,
@@ -79,7 +79,7 @@ export function terminalToast(message: string, durationMs = 3000): void {
 }
 
 let lastRateLimitToast = 0;
-/** Debounced toast for rate-limit messages — collapses bursts of 429s
+/** Debounced toast for rate-limit messages. Collapses bursts of 429s
  *  into a single visible message so the UI doesn't flash. */
 export function rateLimitToast(message: string): void {
   const now = Date.now();

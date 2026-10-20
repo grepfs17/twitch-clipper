@@ -98,7 +98,7 @@ function showCacheIndicator(savedAt: string) {
     minute: "2-digit",
   });
 
-  elements.cacheText.textContent = `Loaded from cache (${allClips.length.toLocaleString()} clips, saved ${ageLabel} — ${formatted})`;
+  elements.cacheText.textContent = `Loaded from cache (${allClips.length.toLocaleString()} clips, saved ${ageLabel}, ${formatted})`;
   elements.cacheIndicator.classList.remove("hidden");
 }
 
@@ -208,7 +208,7 @@ async function fetchWindow(
 }
 
 /**
- * Unbounded paginated fetch — Twitch returns clips sorted by view count
+ * Unbounded paginated fetch: Twitch returns clips sorted by view count
  * when no date range is given. Used for the initial "all" search so the
  * user immediately sees the most popular clips.
  */
@@ -368,7 +368,7 @@ async function runLoadAllWindowPool(
       );
     }
     if (elements.loaderText) {
-      elements.loaderText.textContent = `Loading window ${windowsProcessed}/${totalWindows} — ${(totalClipsBefore + backgroundClips.length).toLocaleString()} clips`;
+      elements.loaderText.textContent = `Loading window ${windowsProcessed}/${totalWindows}: ${(totalClipsBefore + backgroundClips.length).toLocaleString()} clips`;
     }
   };
 
@@ -415,12 +415,12 @@ function finalizeLoadAll(
   if (els.progressBar) els.progressBar.style.width = "100%";
 
   if (remainingPending > 0) {
-    // Auto-retry gave up; still some windows couldn't be fetched.
+    // Auto-retry gave up. Still some windows couldn't be fetched.
     if (els.progressLabel)
       els.progressLabel.textContent = `⚠ ${remainingPending} window${remainingPending > 1 ? "s" : ""} could not be loaded (last attempt: ${lastFailedCount} failed). Try again later.`;
   } else {
     if (els.progressLabel)
-      els.progressLabel.textContent = "✓ Complete — saving to cache…";
+      els.progressLabel.textContent = "✓ Complete, saving to cache…";
     if (els.progressStats) els.progressStats.textContent = "";
   }
 
@@ -753,7 +753,7 @@ export function initSearch() {
   });
 }
 
-// @internal — exported for unit tests. Not part of the public API.
+// @internal: exported for unit tests. Not part of the public API.
 export const __testing = {
   buildWindows,
   asyncPool,

@@ -97,7 +97,7 @@ describe("modal", () => {
     });
   });
 
-  describe("initModal — download button guard", () => {
+  describe("initModal: download button guard", () => {
     beforeEach(() => {
       vi.clearAllMocks();
     });

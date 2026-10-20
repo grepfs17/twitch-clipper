@@ -87,7 +87,7 @@ function restoreItem(raw: any): QueueItem {
     channel: raw?.channel || "",
     quality: raw?.quality || "best",
     customQuality: raw?.customQuality || false,
-    // Transient fields — a reload resets everything to "queued".
+    // Transient fields. A reload resets everything to "queued".
     status: "queued",
     progress: 0,
   };
@@ -275,7 +275,7 @@ async function downloadItem(item: QueueItem): Promise<void> {
     item.progress = 100;
   } catch (err: any) {
     if (err?.name === "AbortError") {
-      // Paused mid-download — put it back in the queue.
+      // Paused mid-download. Put it back in the queue.
       item.status = "queued";
       item.progress = 0;
     } else {
@@ -296,7 +296,7 @@ function sleep(ms: number): Promise<void> {
 export function startQueue() {
   if (processing) return;
   if (queue.length === 0) {
-    terminalToast("Queue is empty — add clip URLs first");
+    terminalToast("Queue is empty. Add clip URLs first");
     return;
   }
   if (!queue.some((q) => q.status !== "done")) {
@@ -341,7 +341,7 @@ async function runQueue() {
   if (paused) {
     terminalToast("Queue paused");
   } else if (queue.some((q) => q.status === "error")) {
-    terminalToast("Queue finished — some downloads failed");
+    terminalToast("Queue finished. Some downloads failed");
   } else {
     terminalToast("All downloads complete");
   }
@@ -416,14 +416,14 @@ function buildQueueRow(item: QueueItem): HTMLElement {
   const actions = document.createElement("div");
   actions.className = "queue-item-actions";
 
-  // Clickable quality badge — opens a mini dropdown to override this item.
+  // Clickable quality badge: opens a mini dropdown to override this item.
   const quality = document.createElement("button");
   quality.type = "button";
   quality.className = "queue-item-quality" +
     (item.customQuality ? " queue-item-quality-custom" : "");
   quality.textContent = item.quality;
   quality.title = item.customQuality
-    ? "Custom quality — click to change"
+    ? "Custom quality (click to change)"
     : "Click to set custom quality for this clip";
   actions.appendChild(quality);
 
@@ -689,7 +689,7 @@ export function initQueue() {
       return;
     }
 
-    // Quality badge — toggle mini dropdown
+    // Quality badge: toggle mini dropdown
     const qualityBtn = target.closest(".queue-item-quality");
     if (qualityBtn) {
       e.stopPropagation();
@@ -747,7 +747,7 @@ function handleAddClick() {
   );
 }
 
-// @internal — exported for unit tests. Not part of the public API.
+// @internal: exported for unit tests. Not part of the public API.
 export const __testing = {
   setItemQuality,
   defaultQuality,
