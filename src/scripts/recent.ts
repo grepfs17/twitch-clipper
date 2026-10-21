@@ -1,5 +1,6 @@
 import { elements } from "./dom";
 import { clearCache } from "./cache";
+import { escapeHtml } from "./favorites";
 
 const STORAGE_KEY = "tc-recent";
 const MAX_ITEMS = 10;
@@ -46,14 +47,15 @@ function renderRecent() {
 
   container.classList.remove("hidden");
   ul.innerHTML = list
-    .map(
-      (ch) => `
+    .map((ch) => {
+      const safe = escapeHtml(ch);
+      return `
                 <li class="recent-item">
-                    <button type="button" class="recent-channel" data-channel="${ch}">${ch}</button>
-                    <button type="button" class="recent-remove" data-channel="${ch}" aria-label="Remove ${ch}">&times;</button>
+                    <button type="button" class="recent-channel" data-channel="${safe}">${safe}</button>
+                    <button type="button" class="recent-remove" data-channel="${safe}" aria-label="Remove ${safe}">&times;</button>
                 </li>
-            `,
-    )
+            `;
+    })
     .join("");
 }
 

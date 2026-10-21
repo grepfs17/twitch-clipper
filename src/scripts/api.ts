@@ -39,7 +39,7 @@ export async function fetchClips(
   budget: TwitchBudget;
   status: number;
 }> {
-  let url = `/api/clips?channel=${encodeURIComponent(channel)}&timeRange=${timeRange}&after=${after}`;
+  let url = `/api/clips?channel=${encodeURIComponent(channel)}&timeRange=${encodeURIComponent(timeRange)}&after=${encodeURIComponent(after)}`;
   if (startedAt) url += `&startedAt=${encodeURIComponent(startedAt)}`;
   if (endedAt) url += `&endedAt=${encodeURIComponent(endedAt)}`;
   const res = await fetch(url);

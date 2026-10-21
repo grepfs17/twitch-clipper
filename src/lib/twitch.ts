@@ -52,7 +52,7 @@ export async function getBroadcasterId(login: string, token: string) {
   const clientId = getTwitchClientId();
 
   const response = await fetch(
-    `https://api.twitch.tv/helix/users?login=${login}`,
+    `https://api.twitch.tv/helix/users?login=${encodeURIComponent(login)}`,
     {
       headers: {
         "Client-ID": clientId,
