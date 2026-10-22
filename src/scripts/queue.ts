@@ -330,6 +330,7 @@ async function runQueue() {
   for (const item of queue) {
     if (paused) break;
     if (item.status === "done") continue;
+    if (!queue.includes(item)) continue;
     await downloadItem(item);
     if (paused) break;
     // Small gap between downloads to stay under the GQL rate limit.
