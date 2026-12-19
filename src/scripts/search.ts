@@ -9,6 +9,7 @@ import {
 } from "./clips";
 import { fetchClips, ClipsFetchError } from "./api";
 import { updateCategories, selectCategory } from "./categories";
+import { updateYears, resetYearFilter } from "./filters";
 import { addRecent } from "./recent";
 import { loadCache, saveCache, clearCache } from "./cache";
 import { terminalConfirm, terminalToast, rateLimitToast } from "./notify";
@@ -301,6 +302,7 @@ async function loadAllClips() {
     if (clips.length > 0) {
       appendClips(clips);
       updateCategories();
+      updateYears();
       applyFilters();
     }
 
@@ -488,6 +490,7 @@ function resetSearchUI() {
   syncLoadAllBtn();
   setAllClips([]);
   setDisplayedClips([]);
+  updateYears();
   resetFilters();
 
   elements.resultsSection?.classList.remove("hidden");
@@ -507,6 +510,7 @@ function resetFilters() {
   // filter value all stay in sync.
   selectCategory("all", "All Categories");
 
+  resetYearFilter();
   if (elements.sortFilter) elements.sortFilter.value = "views";
 }
 
@@ -549,6 +553,7 @@ async function loadFromCacheIfPresent(channel: string, skipConfirm = false): Pro
   setAllClips(cached.clips);
   showCacheIndicator(cached.savedAt);
   updateCategories();
+  updateYears();
   applyFilters();
   // No pending windows, full library is already loaded
   syncLoadAllBtn();
@@ -633,6 +638,7 @@ function applySearchResults(channel: string, firstBatch: TwitchClip[]) {
     addRecent(channel);
     setAllClips(firstBatch);
     updateCategories();
+    updateYears();
     applyFilters();
     syncLoadAllBtn();
   } else {
@@ -650,6 +656,7 @@ export function initSearch() {
   });
 
   elements.rangeFilter?.addEventListener("change", handleSearch);
+  elements.yearFilter?.addEventListener("change", applyFilters);
   elements.sortFilter?.addEventListener("change", applyFilters);
 
   elements.filterSearchInput?.addEventListener("input", () => {
@@ -745,6 +752,7 @@ export function initSearch() {
 
     appendClips(newClips);
     updateCategories();
+    updateYears();
     applyFilters();
 
     await saveAndAnnounceCache(currentChannel);

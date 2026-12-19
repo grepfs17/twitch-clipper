@@ -115,7 +115,7 @@ src/
 - Cache full clip libraries in IndexedDB for faster subsequent searches
 - "Fetch New" button for incremental cache updates since last save
 - "Load all clips" with multi-window concurrent fetching and progress bar
-- Filter clips by game category and text search (title, creator, game)
+- Filter clips by publication year, game category, and text search (title, creator, game)
 - Sort by views, latest date, or oldest date
 - Lazy-loaded clip grid with infinite scroll
 - Clip preview modal with Twitch embed player

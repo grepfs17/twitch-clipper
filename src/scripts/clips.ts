@@ -154,18 +154,29 @@ export function renderClips() {
 }
 
 export function applyFilters() {
+  const year = elements.yearFilter?.value || "all";
   const category = elements.categoryFilter?.value || "all";
   const searchText =
     elements.filterSearchInput?.value.trim().toLowerCase() || "";
   const sortBy = elements.sortFilter?.value || "views";
 
   let filtered = [...allClips];
+  if (year !== "all") filtered = filterByYear(filtered, year);
   if (category !== "all") filtered = filterByCategory(filtered, category);
   if (searchText) filtered = filterBySearch(filtered, searchText);
   filtered = sortClips(filtered, sortBy);
 
   setDisplayedClips(filtered);
   renderClips();
+}
+
+export function getClipYear(clip: TwitchClip): number | null {
+  const date = new Date(clip.created_at);
+  return Number.isNaN(date.getTime()) ? null : date.getFullYear();
+}
+
+function filterByYear(clips: TwitchClip[], year: string): TwitchClip[] {
+  return clips.filter((c) => String(getClipYear(c)) === year);
 }
 
 function filterByCategory(clips: TwitchClip[], category: string): TwitchClip[] {
@@ -196,3 +207,7 @@ function sortClips(clips: TwitchClip[], sortBy: string): TwitchClip[] {
   const cmp = SORT_COMPARATORS[sortBy];
   return cmp ? [...clips].sort(cmp) : clips;
 }
+
+export const __testing = {
+  filterByYear,
+};

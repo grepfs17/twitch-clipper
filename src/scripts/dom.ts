@@ -4,6 +4,7 @@ type ElementMap = {
   resultsSection: HTMLElement | null;
   clipsGrid: HTMLElement | null;
   rangeFilter: HTMLInputElement | null;
+  yearFilter: HTMLInputElement | null;
   categoryFilter: HTMLInputElement | null;
   categoryInput: HTMLInputElement | null;
   categoryList: HTMLUListElement | null;
@@ -77,6 +78,7 @@ const IDS: { [K in keyof ElementMap]: string } = {
   resultsSection: "resultsSection",
   clipsGrid: "clipsGrid",
   rangeFilter: "rangeFilter",
+  yearFilter: "yearFilter",
   categoryFilter: "categoryFilter",
   categoryInput: "categoryInput",
   categoryList: "categoryList",

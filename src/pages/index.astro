@@ -127,6 +127,28 @@ import "../styles/index.css";
                             </div>
 
                             <div class="filter-item">
+                                <label>Year</label>
+                                <div class="custom-select">
+                                    <button
+                                        type="button"
+                                        class="custom-select-trigger"
+                                        id="yearFilterTrigger">All Years</button
+                                    >
+                                    <input
+                                        type="hidden"
+                                        id="yearFilter"
+                                        value="all"
+                                    />
+                                    <ul
+                                        class="custom-select-options"
+                                        id="yearFilterOptions"
+                                    >
+                                        <li data-value="all">All Years</li>
+                                    </ul>
+                                </div>
+                            </div>
+
+                            <div class="filter-item">
                                 <label>Category</label>
                                 <div class="autocomplete-wrapper">
                                     <input
