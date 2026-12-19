@@ -495,7 +495,7 @@ import "../styles/index.css";
                 aria-label="Close">&times;</button
             >
             <div class="fav-modal-body">
-                <div id="favoritesToolbar" class="fav-toolbar hidden">
+                <div id="favoritesToolbar" class="fav-toolbar">
                     <label for="favoritesSort" class="fav-toolbar-label"
                         >sort by</label
                     >
@@ -507,6 +507,24 @@ import "../styles/index.css";
                         <option value="channel">Channel / Game</option>
                         <option value="tag">Tag</option>
                     </select>
+                    <div class="fav-toolbar-actions">
+                        <button
+                            type="button"
+                            id="favoritesExportBtn"
+                            class="fav-toolbar-btn">EXPORT</button
+                        >
+                        <button
+                            type="button"
+                            id="favoritesImportBtn"
+                            class="fav-toolbar-btn">IMPORT</button
+                        >
+                        <input
+                            type="file"
+                            id="favoritesImportInput"
+                            class="hidden"
+                            accept="application/json,.json"
+                        />
+                    </div>
                 </div>
                 <div id="favoritesGrid" class="favorites-grid"></div>
                 <div id="favoritesEmpty" class="favorites-empty hidden">

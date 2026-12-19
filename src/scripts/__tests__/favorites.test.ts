@@ -259,4 +259,117 @@ describe("favorites", () => {
       ).toHaveLength(2);
     });
   });
+
+  describe("export / import", () => {
+    const clip: FavoriteClip = {
+      url: "https://twitch.tv/clip/ExportClip",
+      channel: "Channel",
+      game: "Game",
+      title: "Export Clip",
+      tags: ["funny"],
+    };
+
+    it("serializes favorites with export metadata", async () => {
+      const { serializeFavoritesExport, resetFavoritesCache } =
+        await import("../favorites");
+      resetFavoritesCache();
+      mockStorage["tc-favorites"] = JSON.stringify([clip]);
+
+      const parsed = JSON.parse(serializeFavoritesExport());
+      expect(parsed.app).toBe("twitch-clip-explorer");
+      expect(parsed.version).toBe(1);
+      expect(typeof parsed.exportedAt).toBe("string");
+      expect(parsed.favorites).toEqual([clip]);
+    });
+
+    it("parses exported files and raw favorite arrays", async () => {
+      const { parseFavoritesImport } = await import("../favorites");
+
+      const exported = parseFavoritesImport(
+        JSON.stringify({
+          favorites: [
+            {
+              url: "https://twitch.tv/clip/A",
+              channel: "Alpha",
+              game: "Game",
+              title: "Clip A",
+              tags: [" #Funny ", "FUNNY", 42],
+            },
+            { title: "Missing URL" },
+          ],
+        }),
+      );
+      expect(exported).toEqual([
+        {
+          url: "https://twitch.tv/clip/A",
+          channel: "Alpha",
+          game: "Game",
+          title: "Clip A",
+          tags: ["funny"],
+        },
+      ]);
+
+      expect(
+        parseFavoritesImport(
+          JSON.stringify([
+            {
+              url: "https://twitch.tv/clip/B",
+              channel: "Beta",
+              game: "Game",
+              title: "Clip B",
+            },
+          ]),
+        ),
+      ).toHaveLength(1);
+    });
+
+    it("rejects invalid import files", async () => {
+      const { parseFavoritesImport } = await import("../favorites");
+      expect(() => parseFavoritesImport("not json")).toThrow(
+        "not valid JSON",
+      );
+      expect(() => parseFavoritesImport(JSON.stringify({ foo: [] }))).toThrow(
+        "favorites list",
+      );
+    });
+
+    it("merges imported favorites without duplicating URLs", async () => {
+      const { importFavoritesJson, resetFavoritesCache } =
+        await import("../favorites");
+      resetFavoritesCache();
+      mockStorage["tc-favorites"] = JSON.stringify([clip]);
+
+      const result = importFavoritesJson(
+        JSON.stringify({
+          favorites: [
+            {
+              url: clip.url,
+              channel: "Channel",
+              game: "Game",
+              title: "Export Clip",
+              tags: ["Epic"],
+            },
+            {
+              url: "https://twitch.tv/clip/NewClip",
+              channel: "Other",
+              game: "Game",
+              title: "New Clip",
+              tags: ["new"],
+            },
+          ],
+        }),
+      );
+
+      expect(result).toEqual({ added: 1, merged: 1 });
+      const stored = JSON.parse(
+        mockStorage["tc-favorites"],
+      ) as FavoriteClip[];
+      expect(stored.map((f) => f.url)).toEqual([
+        clip.url,
+        "https://twitch.tv/clip/NewClip",
+      ]);
+      expect(stored[0].tags).toEqual(["funny", "epic"]);
+      expect(stored[1].tags).toEqual(["new"]);
+    });
+  });
 });

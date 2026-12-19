@@ -1,4 +1,5 @@
 import { elements } from "./dom";
+import { terminalToast } from "./notify";
 import type { TwitchClip } from "./types";
 
 const STORAGE_KEY = "tc-favorites";
@@ -142,6 +143,189 @@ export function removeTagFromFavorite(clipUrl: string, tag: string) {
   renderFavorites();
 }
 
+export interface FavoritesExportFile {
+  app: "twitch-clip-explorer";
+  version: 1;
+  exportedAt: string;
+  favorites: FavoriteClip[];
+}
+
+export function serializeFavoritesExport(): string {
+  const data: FavoritesExportFile = {
+    app: "twitch-clip-explorer",
+    version: 1,
+    exportedAt: new Date().toISOString(),
+    favorites: loadFavorites(),
+  };
+  return JSON.stringify(data, null, 2);
+}
+
+export function exportFavorites() {
+  const favorites = loadFavorites();
+  if (favorites.length === 0) {
+    terminalToast("No favorites to export.");
+    return;
+  }
+
+  const blob = new Blob([serializeFavoritesExport()], {
+    type: "application/json",
+  });
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+  const dateStamp = new Date().toISOString().slice(0, 10);
+  link.href = url;
+  link.download = `twitch-clipper-favorites-${dateStamp}.json`;
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 0);
+  terminalToast(
+    `Exported ${favorites.length} favorite${favorites.length === 1 ? "" : "s"}.`,
+  );
+}
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === "object" && value !== null && !Array.isArray(value);
+}
+
+function parseImportedFavorite(item: unknown): FavoriteClip | null {
+  if (!isRecord(item)) return null;
+  const url = typeof item.url === "string" ? item.url.trim() : "";
+  if (!url) return null;
+
+  const tags = Array.isArray(item.tags)
+    ? [
+        ...new Set(
+          item.tags
+            .filter((tag): tag is string => typeof tag === "string")
+            .map(normalizeTag)
+            .filter(Boolean),
+        ),
+      ]
+    : [];
+
+  const clip: FavoriteClip = {
+    url,
+    channel: typeof item.channel === "string" ? item.channel : "",
+    game: typeof item.game === "string" ? item.game : "",
+    title: typeof item.title === "string" ? item.title : "Untitled clip",
+  };
+  if (typeof item.thumbnailUrl === "string" && item.thumbnailUrl) {
+    clip.thumbnailUrl = item.thumbnailUrl;
+  }
+  if (tags.length > 0) clip.tags = tags;
+  return clip;
+}
+
+export function parseFavoritesImport(raw: string): FavoriteClip[] {
+  let data: unknown;
+  try {
+    data = JSON.parse(raw);
+  } catch {
+    throw new Error("File is not valid JSON.");
+  }
+
+  let items: unknown[];
+  if (Array.isArray(data)) {
+    items = data;
+  } else if (isRecord(data) && Array.isArray(data.favorites)) {
+    items = data.favorites;
+  } else {
+    throw new Error("File does not contain a favorites list.");
+  }
+
+  const byUrl = new Map<string, FavoriteClip>();
+  for (const item of items) {
+    const clip = parseImportedFavorite(item);
+    if (!clip) continue;
+    const existing = byUrl.get(clip.url);
+    if (!existing) {
+      byUrl.set(clip.url, clip);
+      continue;
+    }
+    const mergedTags = [
+      ...new Set([...(existing.tags ?? []), ...(clip.tags ?? [])]),
+    ];
+    if (mergedTags.length > 0) existing.tags = mergedTags;
+    if (!existing.thumbnailUrl && clip.thumbnailUrl) {
+      existing.thumbnailUrl = clip.thumbnailUrl;
+    }
+  }
+  return [...byUrl.values()];
+}
+
+function mergeFavorite(
+  existing: FavoriteClip,
+  imported: FavoriteClip,
+): FavoriteClip {
+  const merged: FavoriteClip = { ...existing };
+  if (!merged.channel && imported.channel) merged.channel = imported.channel;
+  if (!merged.game && imported.game) merged.game = imported.game;
+  if (!merged.title && imported.title) merged.title = imported.title;
+  if (!merged.thumbnailUrl && imported.thumbnailUrl) {
+    merged.thumbnailUrl = imported.thumbnailUrl;
+  }
+  const tags = [
+    ...new Set([...(existing.tags ?? []), ...(imported.tags ?? [])]),
+  ];
+  if (tags.length > 0) merged.tags = tags;
+  return merged;
+}
+
+export interface ImportFavoritesResult {
+  added: number;
+  merged: number;
+}
+
+export function importFavoritesJson(raw: string): ImportFavoritesResult {
+  const imported = parseFavoritesImport(raw);
+  const next = loadFavorites().map((fav) => ({ ...fav }));
+  const indexByUrl = new Map(next.map((fav, i) => [fav.url, i]));
+  let added = 0;
+  let merged = 0;
+
+  for (const clip of imported) {
+    const index = indexByUrl.get(clip.url);
+    if (index === undefined) {
+      next.push({ ...clip });
+      indexByUrl.set(clip.url, next.length - 1);
+      added++;
+    } else {
+      next[index] = mergeFavorite(next[index], clip);
+      merged++;
+    }
+  }
+
+  if (added > 0 || merged > 0) {
+    saveFavorites(next);
+    renderFavorites();
+    updateButtonCount();
+  }
+  return { added, merged };
+}
+
+async function handleImportFileChange(e: Event) {
+  const input = e.target as HTMLInputElement;
+  const file = input.files?.[0];
+  input.value = "";
+  if (!file) return;
+
+  try {
+    const text = await file.text();
+    const { added, merged } = importFavoritesJson(text);
+    if (added === 0 && merged === 0) {
+      terminalToast("No valid favorites found in file.");
+      return;
+    }
+    terminalToast(`Imported favorites: ${added} new, ${merged} merged.`);
+  } catch (err) {
+    terminalToast(
+      `Import failed: ${err instanceof Error ? err.message : "Unknown error"}`,
+      4000,
+    );
+  }
+}
+
 function openFavoritesModal() {
   if (!elements.favoritesModal) return;
   elements.favoritesModal.classList.remove("hidden");
@@ -172,6 +356,17 @@ export function initFavorites() {
     "favoritesSort",
   ) as HTMLSelectElement | null;
   sortSelect?.addEventListener("change", renderFavorites);
+
+  document
+    .getElementById("favoritesExportBtn")
+    ?.addEventListener("click", exportFavorites);
+  const importInput = document.getElementById(
+    "favoritesImportInput",
+  ) as HTMLInputElement | null;
+  document
+    .getElementById("favoritesImportBtn")
+    ?.addEventListener("click", () => importInput?.click());
+  importInput?.addEventListener("change", handleImportFileChange);
 
   const grid = document.getElementById("favoritesGrid");
   if (grid) {
@@ -428,7 +623,12 @@ function renderTagTree(favorites: FavoriteClip[]): string {
 function renderFavorites() {
   const grid = document.getElementById("favoritesGrid");
   const empty = document.getElementById("favoritesEmpty");
-  const toolbar = document.getElementById("favoritesToolbar");
+  const sortSelect = document.getElementById(
+    "favoritesSort",
+  ) as HTMLSelectElement | null;
+  const exportBtn = document.getElementById(
+    "favoritesExportBtn",
+  ) as HTMLButtonElement | null;
 
   if (!grid) return;
 
@@ -436,17 +636,16 @@ function renderFavorites() {
 
   if (favorites.length === 0) {
     empty?.classList.remove("hidden");
-    toolbar?.classList.add("hidden");
+    if (sortSelect) sortSelect.disabled = true;
+    if (exportBtn) exportBtn.disabled = true;
     grid.innerHTML = "";
     return;
   }
 
   empty?.classList.add("hidden");
-  toolbar?.classList.remove("hidden");
+  if (sortSelect) sortSelect.disabled = false;
+  if (exportBtn) exportBtn.disabled = false;
 
-  const sortSelect = document.getElementById(
-    "favoritesSort",
-  ) as HTMLSelectElement | null;
   const sortMode = sortSelect?.value === "tag" ? "tag" : "channel";
 
   grid.innerHTML =
