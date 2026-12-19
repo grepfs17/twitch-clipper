@@ -159,4 +159,104 @@ describe("favorites", () => {
       expect(escapeHtml('"quotes"')).toBe("&quot;quotes&quot;");
     });
   });
+
+  describe("tags", () => {
+    it("normalizes and parses comma-separated tags", async () => {
+      const { normalizeTag, parseTagInput } = await import("../favorites");
+      expect(normalizeTag("  #Funny   Stuff  ")).toBe("funny stuff");
+      expect(parseTagInput("funny, #Epic, funny, ,")).toEqual([
+        "funny",
+        "epic",
+      ]);
+    });
+
+    it("adds unique normalized tags to a favorite and persists them", async () => {
+      const { addTagsToFavorite, getFavoriteTags, resetFavoritesCache } =
+        await import("../favorites");
+      resetFavoritesCache();
+      const clip: FavoriteClip = {
+        url: "https://twitch.tv/clip/TagClip",
+        channel: "Channel",
+        game: "Game",
+        title: "Tag Clip",
+      };
+      mockStorage["tc-favorites"] = JSON.stringify([clip]);
+
+      addTagsToFavorite(clip.url, "Funny, #epic, funny");
+
+      const stored = JSON.parse(mockStorage["tc-favorites"]) as FavoriteClip[];
+      expect(stored[0].tags).toEqual(["funny", "epic"]);
+      expect(getFavoriteTags()).toEqual(["epic", "funny"]);
+    });
+
+    it("removes a tag and omits the tags field when none remain", async () => {
+      const { removeTagFromFavorite, resetFavoritesCache } =
+        await import("../favorites");
+      resetFavoritesCache();
+      const clip: FavoriteClip = {
+        url: "https://twitch.tv/clip/TagClip",
+        channel: "Channel",
+        game: "Game",
+        title: "Tag Clip",
+        tags: ["funny", "epic"],
+      };
+      mockStorage["tc-favorites"] = JSON.stringify([clip]);
+
+      removeTagFromFavorite(clip.url, "funny");
+      let stored = JSON.parse(mockStorage["tc-favorites"]) as FavoriteClip[];
+      expect(stored[0].tags).toEqual(["epic"]);
+
+      removeTagFromFavorite(clip.url, "epic");
+      stored = JSON.parse(mockStorage["tc-favorites"]) as FavoriteClip[];
+      expect(stored[0].tags).toBeUndefined();
+    });
+
+    it("renders favorite clips grouped by tag when sorted by tag", async () => {
+      const { initFavorites, resetFavoritesCache } =
+        await import("../favorites");
+      resetFavoritesCache();
+      document.body.innerHTML = `
+        <select id="favoritesSort"><option value="tag" selected>Tag</option></select>
+        <div id="favoritesToolbar"></div>
+        <div id="favoritesGrid"></div>
+        <div id="favoritesEmpty"></div>
+      `;
+      mockStorage["tc-favorites"] = JSON.stringify([
+        {
+          url: "https://twitch.tv/clip/A",
+          channel: "Alpha",
+          game: "Game",
+          title: "Clip A",
+          tags: ["funny"],
+        },
+        {
+          url: "https://twitch.tv/clip/B",
+          channel: "Beta",
+          game: "Game",
+          title: "Clip B",
+          tags: ["epic", "funny"],
+        },
+        {
+          url: "https://twitch.tv/clip/C",
+          channel: "Gamma",
+          game: "Game",
+          title: "Clip C",
+        },
+      ]);
+
+      initFavorites();
+
+      const groups = [
+        ...document.querySelectorAll<HTMLElement>(".fav-tag-group"),
+      ];
+      expect(groups.map((g) => g.dataset.tag)).toEqual([
+        "epic",
+        "funny",
+        "untagged",
+      ]);
+      expect(
+        document.querySelectorAll('[data-tag="funny"] .fav-clip'),
+      ).toHaveLength(2);
+    });
+  });
 });

@@ -121,7 +121,7 @@ src/
 - Clip preview modal with Twitch embed player
 - Download clips in multiple qualities via Twitch GQL API (landscape and portrait)
 - Download queue: paste multiple clip URLs to queue them, then download them all sequentially with progress (localStorage)
-- Favorites system with channel > game > clip tree view (localStorage)
+- Favorites system with channel > game > clip tree view, tags, and sorting by tag (localStorage)
 - Recent searches history (localStorage)
 - Per-clip notes (localStorage)
 - Paste a clip URL to open it directly

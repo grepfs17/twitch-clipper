@@ -1801,6 +1801,54 @@ input[type="text"]#channelInput::placeholder {
     overflow-y: auto;
 }
 
+.fav-toolbar {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding-bottom: 0.65rem;
+    margin-bottom: 0.75rem;
+    border-bottom: 1px solid var(--border);
+}
+
+.fav-toolbar.hidden {
+    display: none;
+}
+
+.fav-toolbar-label {
+    font-size: 0.65rem;
+    color: var(--amber-dim);
+    text-transform: uppercase;
+    letter-spacing: 0.18em;
+    font-family: var(--font-mono);
+}
+
+.fav-sort-select {
+    background: var(--bg);
+    color: var(--text);
+    border: 1px solid var(--border);
+    padding: 0.28rem 1.6rem 0.28rem 0.5rem;
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    letter-spacing: 0.04em;
+    cursor: pointer;
+    appearance: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24' stroke='%237a5200'%3E%3Cpath stroke-linecap='square' stroke-linejoin='miter' stroke-width='2.5' d='M19 9l-7 7-7-7'%3E%3C/path%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 0.4rem center;
+    background-size: 0.85rem;
+    transition:
+        border-color 0.15s,
+        color 0.15s;
+}
+
+.fav-sort-select:hover,
+.fav-sort-select:focus {
+    border-color: var(--amber);
+    color: var(--text-bright);
+    outline: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24' stroke='%23ffb000'%3E%3Cpath stroke-linecap='square' stroke-linejoin='miter' stroke-width='2.5' d='M19 9l-7 7-7-7'%3E%3C/path%3E%3C/svg%3E");
+}
+
 .favorites-grid {
     display: flex;
     flex-direction: column;
@@ -1954,7 +2002,6 @@ input[type="text"]#channelInput::placeholder {
 }
 
 .fav-clip-title {
-    flex: 1;
     font-size: 0.8rem;
     color: var(--text-dim);
     font-family: var(--font-mono);
@@ -1967,6 +2014,118 @@ input[type="text"]#channelInput::placeholder {
 
 .fav-clip:hover .fav-clip-title {
     color: var(--text);
+}
+
+.fav-clip-main {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+}
+
+.fav-clip-context {
+    font-size: 0.66rem;
+    color: var(--text-dim);
+    opacity: 0.7;
+    font-family: var(--font-mono);
+    letter-spacing: 0.02em;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.fav-tags {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.3rem;
+}
+
+.fav-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.15rem;
+    padding: 0.16rem 0.1rem 0.16rem 0.35rem;
+    border: 1px solid var(--border);
+    background: var(--bg-2);
+    color: var(--amber-dim);
+    font-family: var(--font-mono);
+    font-size: 0.66rem;
+    line-height: 1;
+    letter-spacing: 0.02em;
+    max-width: 100%;
+}
+
+.fav-tag-label {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.fav-tag-remove {
+    background: none;
+    border: none;
+    color: var(--text-dim);
+    cursor: pointer;
+    font-size: 0.7rem;
+    line-height: 1;
+    padding: 0 0.15rem;
+    font-family: inherit;
+}
+
+.fav-tag-remove:hover {
+    color: var(--amber);
+}
+
+.fav-tag-editor {
+    display: inline-flex;
+    align-items: center;
+}
+
+.fav-tag-input {
+    width: 4.8rem;
+    background: transparent;
+    border: 1px solid transparent;
+    color: var(--text);
+    font-family: var(--font-mono);
+    font-size: 0.66rem;
+    letter-spacing: 0.02em;
+    padding: 0.14rem 0.25rem;
+    outline: none;
+    transition:
+        width 0.15s,
+        border-color 0.15s,
+        background 0.15s;
+}
+
+.fav-tag-input:hover,
+.fav-tag-input:focus {
+    width: 7.5rem;
+    border-color: var(--border);
+    background: var(--bg);
+}
+
+.fav-tag-input::placeholder {
+    color: var(--text-dim);
+    opacity: 0.5;
+}
+
+.fav-tag-add {
+    background: none;
+    border: 1px solid transparent;
+    color: var(--text-dim);
+    cursor: pointer;
+    font-size: 0.72rem;
+    line-height: 1;
+    padding: 0.12rem 0.25rem;
+    font-family: var(--font-mono);
+}
+
+.fav-tag-add:hover {
+    color: var(--amber);
+    border-color: var(--amber);
+    background: var(--amber-dark);
 }
 
 /* Tree: clip thumbnail */

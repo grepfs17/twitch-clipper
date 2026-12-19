@@ -495,6 +495,19 @@ import "../styles/index.css";
                 aria-label="Close">&times;</button
             >
             <div class="fav-modal-body">
+                <div id="favoritesToolbar" class="fav-toolbar hidden">
+                    <label for="favoritesSort" class="fav-toolbar-label"
+                        >sort by</label
+                    >
+                    <select
+                        id="favoritesSort"
+                        class="fav-sort-select"
+                        aria-label="Sort favorites"
+                    >
+                        <option value="channel">Channel / Game</option>
+                        <option value="tag">Tag</option>
+                    </select>
+                </div>
                 <div id="favoritesGrid" class="favorites-grid"></div>
                 <div id="favoritesEmpty" class="favorites-empty hidden">
                     <p>
